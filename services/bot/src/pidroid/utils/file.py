@@ -7,5 +7,5 @@ class Resource(str): # All this for type hints
         return str.__new__(cls, get_resource(*paths))
 
 def get_resource(*paths: str) -> str:
-    """Returns absolute path to a Pidroid resource file."""
+    """Return absolute path to a Pidroid resource file."""
     return str(RESOURCE_FILE_PATH.joinpath(*paths))

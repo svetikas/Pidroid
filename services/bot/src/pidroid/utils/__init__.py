@@ -46,7 +46,7 @@ def channel_mention(channel_id: int) -> str:
     return f"<#{channel_id}>"
 
 def format_version_code(version_code: int) -> str:
-    """Converts version code of TheoTown to a version name string. Returns original input as string on failure."""
+    """Convert version code of TheoTown to a version name string. Returns original input as string on failure."""
     string = str(version_code)
     length = len(string)
     if length == 3:
@@ -59,14 +59,13 @@ def format_version_code(version_code: int) -> str:
 
 def clean_inline_translations(string: str) -> str:
     """Attempts to remove inline translations from a string. Returns original input string on failure."""
-    return_string = re.sub(INLINE_TRANSLATION_PATTERN, '', string)
+    return_string = re.sub(INLINE_TRANSLATION_PATTERN, "", string)
     if len(return_string) == 0:
         return string
     return return_string
 
-def truncate_string(string: str, max_length: int = 2048, replace_value: str = '...') -> str:
-    """Shortens string to a specified length."""
-
+def truncate_string(string: str, max_length: int = 2048, replace_value: str = "...") -> str:
+    """Shorten string to a specified length."""
     if max_length <= 0:
         raise ValueError("Max length cannot be less or equal to 0")
 
@@ -90,7 +89,7 @@ async def try_message_user(
     *,
     content: str | None = None,
     embed: discord.Embed | None = None,
-    view: discord.ui.View | None = None
+    view: discord.ui.View | None = None,
 ) -> discord.Message | None:
     """Tries to send a message to the user in direct messages. Returns bool whether message was delivered successfully."""
     try:

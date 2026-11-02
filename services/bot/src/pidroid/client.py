@@ -133,7 +133,7 @@ class Pidroid(commands.Bot):
         self.__faststream_service = FastStreamService(self)
 
     @override
-    async def setup_hook(self):
+    async def setup_hook(self) -> None:
         await self.api.test_connection()
         await self.load_cogs()
         #await self.__faststream_service.start()
