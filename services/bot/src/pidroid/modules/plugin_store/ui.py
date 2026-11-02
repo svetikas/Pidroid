@@ -1,4 +1,5 @@
 import calendar
+from collections import defaultdict
 
 import discord
 from discord import ui, utils
@@ -6,6 +7,9 @@ from discord import ui, utils
 from pidroid.modules.plugin_store.types import CreatorEntryDict, PluginEntry, PluginStoreStatisticsDict
 from pidroid.utils import clean_inline_translations
 
+MAX_GALLERY_ITEMS = 10
+MAX_CREATORS_DISPLAYED = 10
+MAX_TOP_PLUGINS_DISPLAYED = 9
 
 def distribute_fairly(entries: list[CreatorEntryDict], limit: int = 10) -> list[int]:
     """Distributes slots fairly among entries based on their plugin counts using the Largest Remainder Method."""
@@ -41,7 +45,7 @@ def distribute_fairly(entries: list[CreatorEntryDict], limit: int = 10) -> list[
     return allocated
 
 class PluginEntryContainer(ui.Container["MonthlyPluginReportLayout"]):
-    def __init__(self, index: int, entry: PluginEntry):
+    def __init__(self, index: int, entry: PluginEntry) -> None:
         super().__init__()
         title = f"### {index + 1}. {clean_inline_translations(entry['name'])}"
         text = ""
@@ -57,7 +61,7 @@ class PluginEntryContainer(ui.Container["MonthlyPluginReportLayout"]):
         ))
 
 class MonthlyPluginReportLayout(ui.LayoutView):
-    def __init__(self, data: PluginStoreStatisticsDict):
+    def __init__(self, data: PluginStoreStatisticsDict) -> None:
         super().__init__()
 
         plugin_count_last_month = data["plugin count last month"]
@@ -73,19 +77,27 @@ class MonthlyPluginReportLayout(ui.LayoutView):
         # Display creators of last month
         text = f"## Plugin Store statistics for {month_name}\n"
         text += f"In total {plugin_count_last_month} new plugins have been released in {month_name} of {year_of_data}. Major contributors were:\n"
-        for i, entry in enumerate(plugin_creators_last_month):
+
+        # Group creators by plugin count
+        grouped_creators: dict[int, list[str]] = defaultdict(list)
+        for entry in plugin_creators_last_month:
             escaped_name = utils.escape_markdown(entry["author_name"])
-            text += f"{i+1}. {escaped_name}\n {entry['plugins']:,} plugin(s) | {entry['downloads']:,} downloads\n"
+            grouped_creators[entry["plugins"]].append(escaped_name)
+        for count, names in sorted(grouped_creators.items(), key=lambda x: x[0], reverse=True):
+            names_str = ", ".join(names)
+            text += f"- {names_str} ({count} plugin(s))\n"
         _ = self.add_item(ui.TextDisplay(text))
 
         # Show those plugins in a gallery, allocating slots fairly based on plugin count
-        distribution = distribute_fairly(plugin_creators_last_month, limit=10)
+        distribution = distribute_fairly(plugin_creators_last_month, limit=MAX_GALLERY_ITEMS)
         gallery_items: list[discord.MediaGalleryItem] = []
-        for i, slot_count in enumerate(distribution):
-            for j in range(slot_count):
-                gallery_items.append(discord.MediaGalleryItem(
-                    f"https://data.theotown.com/get_file.php?t=pf&name={plugin_creators_last_month[i]["plugin arr"][j]['img']}",
-                ))
+        gallery_items.extend(
+            discord.MediaGalleryItem(
+                f"https://data.theotown.com/get_file.php?t=pf&name={plugin_creators_last_month[i]['plugin arr'][j]['img']}",
+            )
+            for i, slot_count in enumerate(distribution)
+            for j in range(slot_count)
+        )
         if gallery_items:
             _ = self.add_item(ui.MediaGallery(
                 *gallery_items,
@@ -93,9 +105,7 @@ class MonthlyPluginReportLayout(ui.LayoutView):
 
         # Display most popular creators of all time by plugin count and by downloads
         most_popular_creators = "## Most Prolific Creators\n"
-        for i, entry in enumerate(plugin_creators_all_time):
-            if i >= 10:
-                break
+        for i, entry in enumerate(plugin_creators_all_time[:MAX_CREATORS_DISPLAYED]):
             name = entry["author_name"]
             if i == 0:
                 name += " 🏆"
@@ -103,9 +113,7 @@ class MonthlyPluginReportLayout(ui.LayoutView):
         _ = self.add_item(ui.TextDisplay(most_popular_creators))
 
         most_popular_creators_by_downloads = "## Most Popular Creators\n"
-        for i, entry in enumerate(plugin_creators_all_time_by_downloads):
-            if i >= 10:
-                break
+        for i, entry in enumerate(plugin_creators_all_time_by_downloads[:MAX_CREATORS_DISPLAYED]):
             name = entry["author_name"]
             if i == 0:
                 name += " 🏆"
@@ -114,6 +122,5 @@ class MonthlyPluginReportLayout(ui.LayoutView):
 
         # Display top plugins of all time
         plugins_all_time = data["plugins all time"]
-        for i in range(9): # Only 9 results
-            top_plugin = plugins_all_time[i]
+        for i, top_plugin in enumerate(plugins_all_time[:MAX_TOP_PLUGINS_DISPLAYED]):
             _ = self.add_item(PluginEntryContainer(i, top_plugin))

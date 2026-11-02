@@ -13,14 +13,14 @@ class PluginEntry(TypedDict):
     img: str
     author_name: str
 
-CreatorEntryDict = TypedDict('CreatorEntryDict', {
-    'author_id': int,
-    'plugins': int,
-    'downloads': int,
-    'rating_sum': int,
-    'rating_count': int,
-    'author_name': str,
-    'plugin arr': list[PluginEntry],
+CreatorEntryDict = TypedDict("CreatorEntryDict", {
+    "author_id": int,
+    "plugins": int,
+    "downloads": int,
+    "rating_sum": int,
+    "rating_count": int,
+    "author_name": str,
+    "plugin arr": list[PluginEntry],
 })
 
 class TopCreatorEntry(TypedDict):
@@ -31,12 +31,12 @@ class TopCreatorEntry(TypedDict):
     rating_count: int
     author_name: str
 
-PluginStoreStatisticsDict = TypedDict('PluginStoreStatisticsDict', {
-    'year': str,
-    'month': str,
-    'plugin count last month': int,
-    'plugin creators last month': list[CreatorEntryDict],
-    'plugin creators all time by downloads': list[TopCreatorEntry],
-    'plugin creators all time': list[TopCreatorEntry],
-    'plugins all time': list[PluginEntry],
+PluginStoreStatisticsDict = TypedDict("PluginStoreStatisticsDict", {
+    "year": str,
+    "month": str,
+    "plugin count last month": int,
+    "plugin creators last month": list[CreatorEntryDict],
+    "plugin creators all time by downloads": list[TopCreatorEntry],
+    "plugin creators all time": list[TopCreatorEntry],
+    "plugins all time": list[PluginEntry],
 })

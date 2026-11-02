@@ -1,12 +1,11 @@
 import logging
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, cast, override
 
 import aiocron
 from discord.channel import TextChannel
 from discord.ext import commands
 
 from pidroid.client import Pidroid
-from pidroid.modules.plugin_store.types import PluginStoreStatisticsDict
 from pidroid.modules.plugin_store.ui import MonthlyPluginReportLayout
 from pidroid.utils import http
 from pidroid.utils.cronjobs import start_cronjob
@@ -15,13 +14,15 @@ from pidroid.utils.data import PersistentDataStore
 if TYPE_CHECKING:
     from asyncio import Task
 
+    from pidroid.modules.plugin_store.types import PluginStoreStatisticsDict
+
 PLUGIN_SHOWCASE_CHANNEL_ID = 640522649033769000
 PLUGIN_INFORMATION_CHANNEL_ID = 640521916943171594
 
 logger = logging.getLogger("pidroid.plugin_store.service")
 
 class PluginStoreService(commands.Cog):
-    """This class implements a cog for handling of automatic tasks related to TheoTown's plugin store."""
+    """Class responsible for implementing automatic tasks related to the plugin store."""
 
     def __init__(self, client: Pidroid) -> None:
         super().__init__()
@@ -42,7 +43,7 @@ async def monthly_plugin_cronjob(client: Pidroid) -> None:
         channel = await client.get_or_fetch_channel(PLUGIN_INFORMATION_CHANNEL_ID)
         assert isinstance(channel, TextChannel)
         async with await http.get(client, "https://api.theotown.com/store/get_stats") as response:
-            data: PluginStoreStatisticsDict = await response.json()
+            data = cast("PluginStoreStatisticsDict", await response.json())
 
         month_of_data = int(data["month"])
 
