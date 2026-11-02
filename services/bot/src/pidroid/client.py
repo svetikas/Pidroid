@@ -98,7 +98,6 @@ class Pidroid(commands.Bot):
             'services.theotown.guild_statistics',
             'services.theotown.spam_detection',
             'services.theotown.spoiler_reactions',
-            'services.theotown.suggestion_deletion',
 
             'modules.fun.truth_check_service',
             'modules.moderation.commands',
