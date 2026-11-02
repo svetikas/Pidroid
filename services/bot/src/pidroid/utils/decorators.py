@@ -3,15 +3,18 @@ from discord.ext import commands
 from discord.ext.commands import Context
 
 from pidroid.client import Pidroid
-from pidroid.constants import EMERGENCY_SHUTDOWN, CHEESE_EATERS
-from pidroid.models.exceptions import ClientIsNotPidroid, NotInTheoTownGuild, MissingUserPermissions
+from pidroid.constants import CHEESE_EATERS, EMERGENCY_SHUTDOWN
+from pidroid.models.exceptions import ClientIsNotPidroid, MissingUserPermissions, NotInTheoTownGuild
 from pidroid.utils.checks import (
     TheoTownChecks,
-    is_client_pidroid, is_guild_theotown,
+    assert_channel_permissions,
+    assert_chat_moderator_permissions,
+    assert_senior_moderator_permissions,
     check_can_modify_tags,
-    assert_chat_moderator_permissions, assert_senior_moderator_permissions,
-    assert_channel_permissions
+    is_client_pidroid,
+    is_guild_theotown,
 )
+
 
 class command_checks:
     """
@@ -20,15 +23,6 @@ class command_checks:
     These checks are evaluated before command invocation to determine whether the command should be executed.
     For permission checks at runtime, use the `pidroid.utils.checks` module.
     """
-
-    @staticmethod
-    def is_theotown_developer():
-        """Checks whether the command is invoked by a TheoTown developer."""
-        async def predicate(ctx: Context[Pidroid]):
-            if not TheoTownChecks.is_developer(ctx.author):
-                raise MissingUserPermissions('You are not a TheoTown developer!')
-            return True
-        return commands.check(predicate)
 
     @staticmethod
     def is_cheese_consumer():
